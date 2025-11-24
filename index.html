@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add a Trade - Futures Trading Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-light: #4895ef;
+            --primary-dark: #3a0ca3;
+            --secondary: #7209b7;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --danger: #e63946;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border: #dee2e6;
+            --card-bg: #ffffff;
+            --body-bg: #f5f7ff;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+            --input-bg: white;
+            --input-border: var(--border);
+        }
+
+        .dark-mode {
+            --primary: #4cc9f0;
+            --primary-light: #4895ef;
+            --primary-dark: #4361ee;
+            --secondary: #7209b7;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --danger: #e63946;
+            --light: #343a40;
+            --dark: #f8f9fa;
+            --gray: #adb5bd;
+            --light-gray: #495057;
+            --border: #495057;
+            --card-bg: #212529;
+            --body-bg: #121212;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            --input-bg: #343a40;
+            --input-border: #495057;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        body {
+            background: var(--body-bg);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-size: 16px;
+            transition: var(--transition);
+            padding: 8px;
+        }
+        
+        .calculator-container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border-radius: 0;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            height: 100vh;
+            max-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            margin: 0 auto;
+            padding: 0;
+        }
+        
+        .calculator-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+        
+        .calculator-title {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .header-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            transition: var(--transition);
+        }
+        
+        .header-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .calculator-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding-bottom: 0;
+        }
+        
+        .tab-content {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 15px;
+            padding-bottom: 20px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .section-title i {
+            color: var(--primary);
+        }
+        
+        .input-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        
+        .input-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .two-column-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        @media (min-width: 400px) {
+             .two-column-layout {
+                 grid-template-columns: 1fr 1fr;
+             }
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .form-input, .form-select {
+            background: var(--input-bg);
+            color: var(--dark);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 16px;
+            width: 100%;
+            transition: var(--transition);
+            appearance: none;
+        }
+        
+        .input-with-unit {
+            display: flex;
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            overflow: hidden;
+            width: 100%;
+            background: var(--input-bg);
+        }
+        
+        .input-with-unit input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px 12px;
+            font-size: 16px;
+            color: var(--dark);
+            width: 100%;
+        }
+        
+        .input-with-unit .unit {
+            background: var(--light-gray);
+            padding: 10px 12px;
+            font-size: 15px;
+            color: var(--dark);
+            border-left: 1px solid var(--input-border);
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            min-width: 60px;
+            justify-content: center;
+        }
+        
+        .dark-mode .input-with-unit .unit {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .action-button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .action-button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Trade List */
+        .trade-list {
+            margin-top: 0;
+            padding: 0;
+            list-style: none;
+            max-height: calc(100vh - 350px);
+            overflow-y: auto;
+            border-top: 1px solid var(--border);
+        }
+
+        .trade-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .trade-details {
+            flex: 1;
+            padding: 0 10px;
+        }
+
+        .trade-amount {
+            font-weight: 700;
+            font-size: 17px;
+        }
+
+        .trade-info {
+            font-size: 14px;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        .trade-type {
+            width: 40px;
+            text-align: center;
+            padding: 8px 0;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .trade-type.Win {
+            background: rgba(76, 201, 240, 0.15);
+            color: var(--success);
+        }
+
+        .trade-type.Loss {
+            background: rgba(247, 37, 133, 0.15);
+            color: var(--danger);
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--gray);
+            font-size: 16px;
+            padding: 8px;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+        
+        .action-btn.delete:hover {
+            color: var(--danger);
+            background: rgba(230, 57, 70, 0.1);
+        }
+        
+        /* Trade Entry Form */
+        .trade-entry-form {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            position: relative;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* PDF Buttons */
+        .pdf-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .pdf-button {
+            flex: 1;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pdf-button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .pdf-button.preview {
+            background: var(--primary);
+        }
+        
+        .pdf-button.download {
+            background: var(--success);
+        }
+        
+        /* Character Counter for Notes */
+        .notes-container {
+            position: relative;
+        }
+        
+        .character-counter {
+            position: absolute;
+            bottom: 8px;
+            right: 12px;
+            font-size: 12px;
+            color: var(--gray);
+            background: var(--card-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+        
+        .character-counter.warning {
+            color: var(--warning);
+            font-weight: 600;
+        }
+        
+        .character-counter.error {
+            color: var(--danger);
+            font-weight: 700;
+        }
+        
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--dark);
+            color: var(--light);
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 13px;
+            font-weight: normal;
+        }
+        
+        .tooltip .tooltiptext::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: var(--dark) transparent transparent transparent;
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* Utility */
+        .hidden { display: none !important; }
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; }
+
+        /* Print Styles */
+        @media print {
+            .header-actions, .action-button, .pdf-button {
+                display: none !important;
+            }
+            
+            .calculator-container {
+                max-width: 100%;
+                box-shadow: none;
+                height: auto;
+            }
+            
+            .tab-content {
+                display: block !important;
+                padding: 10px;
+            }
+            
+            .input-card, .trade-entry-form {
+                box-shadow: none;
+                border: 1px solid #000;
+            }
+            
+            body {
+                background: white;
+                color: black;
+            }
+        }
+
+        /* Trade Preview Styles */
+        .trade-preview {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 2px solid var(--primary);
+            z-index: 100;
+            max-width: 90%;
+            width: 350px;
+            text-align: center;
+            animation: fadeInOut 3s forwards;
+        }
+        
+        .trade-preview-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .trade-preview-item {
+            text-align: left;
+        }
+        
+        .trade-preview-label {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 2px;
+        }
+        
+        .trade-preview-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .trade-preview-pnl {
+            font-size: 24px;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+        
+        .trade-preview-pnl.positive {
+            color: var(--success);
+        }
+        
+        .trade-preview-pnl.negative {
+            color: var(--danger);
+        }
+        
+        .trade-preview-success {
+            color: var(--success);
+            font-weight: 600;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+        
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            10% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+        }
+        
+        /* Confirmation Dialog Styles */
+        .confirmation-dialog {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--warning);
+            z-index: 1001;
+            max-width: 90%;
+            width: 300px;
+            text-align: center;
+        }
+        
+        .confirmation-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--warning);
+        }
+        
+        .confirmation-message {
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+        
+        .confirmation-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .confirmation-button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+        }
+        
+        .confirm-delete {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .cancel-delete {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+
+        /* Responsive breakpoint for mobile devices */
+        @media (max-width: 480px) {
+            .calculator-container {
+                height: 100vh;
+                max-height: 100vh;
+            }
+            
+            body {
+                padding: 0;
+            }
+            
+            .calculator-header {
+                padding: 15px 10px;
+            }
+            
+            .calculator-title {
+                font-size: 18px;
+            }
+            
+            .tab-content {
+                padding: 15px 10px;
+            }
+            
+            .section-title {
+                font-size: 16px;
+            }
+            
+            .input-card, .trade-entry-form {
+                padding: 15px;
+            }
+            
+            .trade-preview {
+                width: 90%;
+                padding: 15px;
+            }
+            
+            .trade-preview-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+
+<div class="calculator-container">
+    <header class="calculator-header">
+        <h1 class="calculator-title">
+            <i class="fas fa-chart-line"></i>
+            Futures Trader Pro
+        </h1>
+        <div class="header-actions">
+            <button class="header-btn" id="darkModeToggle" aria-label="Toggle Dark Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="calculator-content">
+        <!-- Add a Trade Tab -->
+        <div class="tab-content" id="add-trade-tab">
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-plus-circle"></i> Log New Trade</h2>
+                <div class="trade-entry-form">
+                    <!-- Reordered form rows to match image exactly -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="asset-class-select" class="form-label">Asset Class</label>
+                            <select id="asset-class-select" class="form-select">
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="symbol-size-select" class="form-label">Symbol/Size</label>
+                            <select id="symbol-size-select" class="form-select">
+                                <!-- Options will be populated based on asset class selection -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trade-open-date" class="form-label">Open Date</label>
+                            <input type="date" id="trade-open-date" class="form-input" value="2025-11-20">
+                        </div>
+                        <div class="form-group">
+                            <label for="trade-exit-date" class="form-label">Exit Date</label>
+                            <input type="date" id="trade-exit-date" class="form-input" value="2025-11-20">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trade-entry" class="form-label">Entry Price</label>
+                            <input type="number" id="trade-entry" class="form-input" value="19000" step="0.25">
+                        </div>
+                        <div class="form-group">
+                            <label for="trade-exit" class="form-label">Exit Price</label>
+                            <input type="number" id="trade-exit" class="form-input" value="19025" step="0.25">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trade-direction" class="form-label">Direction</label>
+                            <select id="trade-direction" class="form-select">
+                                <option value="Long/Buy">Long/Buy</option>
+                                <option value="Short/Sell">Short/Sell</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="trade-strategy" class="form-label">Strategy</label>
+                            <select id="trade-strategy" class="form-select">
+                                <option value="Up Trend/L.B">Up Trend/L.B</option>
+                                <option value="DN Trend/L.B">DN Trend/L.B</option>
+                                <option value="Double Top">Double Top</option>
+                                <option value="Double Bottom">Double Bottom</option>
+                                <option value="Res.Pullback">Res.Pullback</option>
+                                <option value="Sup.Pullback">Sup.Pullback</option>
+                                <option value="Pivot Reversal.">Pivot Reversal.</option>
+                                <option value="Fibonachi.61.8%">Fibonachi.61.8%</option>
+                                <option value="Fibonachi.50%">Fibonachi.50%</option>
+                                <option value="SMA-Crossover">SMA-Crossover</option>
+                                <option value="Reg.H&S/Bear">Reg.H&S/Bear</option>
+                                <option value="Inver.H&S/bull">Inver.H&S/bull</option>
+                                <option value="Rise Wedge/Bear">Rise Wedge/Bear</option>
+                                <option value="Fall Wedge/Bull">Fall Wedge/Bull</option>
+                                <option value="Flag Rise/Bull">Flag Rise/Bull</option>
+                                <option value="Flag Fall/Bear">Flag Fall/Bear</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="time-frame" class="form-label">Time Frame</label>
+                            <select id="time-frame" class="form-select">
+                                <option value="1 Min">TF: 1 Min</option>
+                                <option value="2 Min">TF: 2 Min</option>
+                                <option value="5 Min">TF: 5 Min</option>
+                                <option value="15 Min">TF: 15 Min</option>
+                                <option value="30 Min">TF: 30 Min</option>
+                                <option value="1 Hr">TF: 1 Hr</option>
+                                <option value="4 Hrs">TF: 4 Hrs</option>
+                                <option value="1 Day">TF: 1 Day</option>
+                                <option value="1 Month">TF: 1 Month</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="trade-stop-loss" class="form-label">Stop Loss</label>
+                            <input type="number" id="trade-stop-loss" class="form-input" value="18975" step="0.25">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trade-status" class="form-label">Status</label>
+                            <select id="trade-status" class="form-select">
+                                <option value="Win">Win</option>
+                                <option value="Loss">Loss</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="trade-rr" class="form-label">R:R Ratio</label>
+                            <select id="trade-rr" class="form-select">
+                                <option value="1:1">1:1</option>
+                                <option value="1:1.5">1:1.5</option>
+                                <option value="1:2">1:2</option>
+                                <option value="1:2.5">1:2.5</option>
+                                <option value="1:3" selected>1:3</option>
+                                <option value="1:3.5">1:3.5</option>
+                                <option value="1:4">1:4</option>
+                                <option value="1:4.5">1:4.5</option>
+                                <option value="1:5">1:5</option>
+                                <option value="1:5.5">1:5.5</option>
+                                <option value="1:6">1:6</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trade-contracts" class="form-label">Contracts</label>
+                            <input type="number" id="trade-contracts" class="form-input" value="1" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="trade-commission" class="form-label">Commission</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="trade-commission" class="form-input" value="2.50" step="0.01">
+                                <span class="unit">USD</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- NEW: Trade Errors Dropdown -->
+                    <div class="form-row">
+                        <div class="form-group" style="flex: 2;">
+                            <label for="trade-errors" class="form-label">Trade Errors</label>
+                            <select id="trade-errors" class="form-select">
+                                <option value="">Select Error (if any)</option>
+                                <option value="I Was Bored">I Was Bored</option>
+                                <option value="Took Revenge">Took Revenge</option>
+                                <option value="Choppy Trade">Choppy Trade</option>
+                                <option value="Being Greedy">Being Greedy</option>
+                                <option value="FOMO Entry">FOMO Entry</option>
+                                <option value="Overtrade">Overtrade</option>
+                                <option value="Oversizing">Oversizing</option>
+                                <option value="Late Entry">Late Entry</option>
+                                <option value="Early Exit">Early Exit</option>
+                                <option value="Emotional">Emotional</option>
+                                <option value="Distracted">Distracted</option>
+                                <option value="Had No Stop">Had No Stop</option>
+                                <option value="Had No Plan">Had No Plan</option>
+                                <option value="Technical">Technical</option>
+                                <option value="No Errors">No Errors</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trade-pnl" class="form-label">PnL $</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="trade-pnl" class="form-input" value="108" step="0.01">
+                                <span class="unit">USD</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="trade-pnl-percent" class="form-label">PnL %</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="trade-pnl-percent" class="form-input" value="9.0" step="0.1">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group notes-container" style="flex: 2;">
+                            <label for="trade-notes" class="form-label tooltip">
+                                Notes
+                                <span class="tooltiptext">Maximum 100 characters. Keep notes short and focused.</span>
+                            </label>
+                            <textarea id="trade-notes" class="form-input" placeholder="Trade setup notes (max 100 characters)" rows="3" maxlength="100"></textarea>
+                            <div class="character-counter" id="notes-counter">100/100</div>
+                        </div>
+                    </div>
+                    
+                    <button class="action-button" onclick="logTrade()">
+                        <i class="fas fa-save"></i> Save Trade
+                    </button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-book"></i> Trade History</h2>
+                <div class="trade-list-container">
+                    <ul class="trade-list" id="trade-history-list">
+                        <!-- Trade items will be inserted here by JavaScript -->
+                    </ul>
+                    <p id="no-trades-message" style="text-align: center; color: var(--gray); margin-top: 20px;">No trades logged yet.</p>
+                </div>
+                
+                <div class="pdf-buttons">
+                    <button class="pdf-button preview" onclick="previewPDF()">
+                        <i class="fas fa-eye"></i> Preview PDF
+                    </button>
+                    <button class="pdf-button download" onclick="downloadPDF()">
+                        <i class="fas fa-download"></i> Download PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Futures contracts data organized by Asset Class - MATCHING THE IMAGE EXACTLY
+    const CONTRACTS_DATA = {
+        'Equity Index Futures': [
+            'ESH4 - E-mini S&P 50C',
+            'NQH4 - E-mini Nasdaq-100',
+            'YMH4 - E-mini Dow Jones',
+            'RTYH4 - E-mini Russell 2000'
+        ],
+        'Energy Futures': [
+            'CLJ4 - Crude Oil',
+            'NGJ4 - Natural Gas'
+        ],
+        'Metals Futures': [
+            'GCJ4 - Gold',
+            'SIJ4 - Silver',
+            'HGJ4 - Copper'
+        ],
+        'Cryptocurrency Futures': [
+            'BTC - Bitcoin',
+            'ETH - Ethereum'
+        ],
+        'Currency/FX Futures': [
+            '6EM4 - Euro FX',
+            '6BM4 - British Pound',
+            '6JM4 - Japanese Yen'
+        ],
+        'Agricultural Futures': [
+            'ZCK4 - Corn',
+            'ZSK4 - Soybeans',
+            'ZWK4 - Wheat'
+        ],
+        'Interest Rate Futures': [
+            'ZNM4 - 10-Year T-Note',
+            'ZBM4 - 30-Year T-Bond'
+        ]
+    };
+
+    // Initialize the calculator when the page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeCalculator();
+        setupEventListeners();
+        loadTradeHistory();
+        
+        // Set today's date as default for trade log
+        const today = "2025-11-20"; // Fixed to November 20, 2025
+        document.getElementById('trade-open-date').value = today;
+        document.getElementById('trade-exit-date').value = today;
+        
+        // Initialize notes character counter
+        updateNotesCounter();
+        
+        // Load sample data
+        loadSampleData();
+    });
+
+    function initializeCalculator() {
+        // Set up dark mode toggle
+        setupDarkModeToggle();
+        
+        // Populate the asset class dropdown
+        populateAssetClassSelect();
+    }
+
+    function setupEventListeners() {
+        // Add event listener for asset class change
+        document.getElementById('asset-class-select').addEventListener('change', function() {
+            updateSymbolSizeSelect();
+        });
+        
+        // Add event listeners for PnL calculation
+        document.getElementById('trade-entry').addEventListener('input', calculatePnL);
+        document.getElementById('trade-exit').addEventListener('input', calculatePnL);
+        document.getElementById('trade-contracts').addEventListener('input', calculatePnL);
+        document.getElementById('trade-commission').addEventListener('input', calculatePnL);
+        
+        // Add event listener for notes character counter
+        document.getElementById('trade-notes').addEventListener('input', updateNotesCounter);
+    }
+
+    // Update notes character counter
+    function updateNotesCounter() {
+        const notesTextarea = document.getElementById('trade-notes');
+        const counter = document.getElementById('notes-counter');
+        const maxLength = 100;
+        const currentLength = notesTextarea.value.length;
+        const remaining = maxLength - currentLength;
+        
+        counter.textContent = `${remaining}/${maxLength}`;
+        
+        // Update counter color based on remaining characters
+        counter.classList.remove('warning', 'error');
+        if (remaining <= 10) {
+            counter.classList.add('error');
+        } else if (remaining <= 30) {
+            counter.classList.add('warning');
+        }
+    }
+
+    // Populate asset class dropdown - MATCHING THE IMAGE EXACTLY
+    function populateAssetClassSelect() {
+        const assetClassSelect = document.getElementById('asset-class-select');
+        
+        // Clear existing options
+        assetClassSelect.innerHTML = '';
+        
+        // Add asset classes from CONTRACTS_DATA in exact order from image
+        Object.keys(CONTRACTS_DATA).forEach(assetClass => {
+            const option = document.createElement('option');
+            option.value = assetClass;
+            option.textContent = assetClass;
+            assetClassSelect.appendChild(option);
+        });
+        
+        // Set default selection to match image
+        assetClassSelect.selectedIndex = 0;
+        
+        // Update symbol/size dropdown based on default asset class
+        updateSymbolSizeSelect();
+    }
+
+    // Update symbol/size dropdown based on selected asset class - MATCHING THE IMAGE EXACTLY
+    function updateSymbolSizeSelect() {
+        const assetClass = document.getElementById('asset-class-select').value;
+        const symbolSizeSelect = document.getElementById('symbol-size-select');
+        
+        // Clear existing options
+        symbolSizeSelect.innerHTML = '';
+        
+        // Add contracts for the selected asset class in exact order from image
+        if (CONTRACTS_DATA[assetClass]) {
+            CONTRACTS_DATA[assetClass].forEach(symbol => {
+                const option = document.createElement('option');
+                option.value = symbol;
+                option.textContent = symbol;
+                symbolSizeSelect.appendChild(option);
+            });
+        }
+        
+        // Set default selection to match image
+        if (symbolSizeSelect.options.length > 0) {
+            symbolSizeSelect.selectedIndex = 0;
+        }
+    }
+
+    // Calculate PnL based on entry, exit, contracts and commission
+    function calculatePnL() {
+        const entry = parseFloat(document.getElementById('trade-entry').value) || 0;
+        const exit = parseFloat(document.getElementById('trade-exit').value) || 0;
+        const contracts = parseInt(document.getElementById('trade-contracts').value) || 0;
+        const commission = parseFloat(document.getElementById('trade-commission').value) || 0;
+        const direction = document.getElementById('trade-direction').value;
+        
+        let pnl = 0;
+        if (direction === 'Long/Buy') {
+            pnl = (exit - entry) * 20 * contracts; // Using standard contract value of $20 per point
+        } else {
+            pnl = (entry - exit) * 20 * contracts;
+        }
+        
+        // Subtract commission
+        pnl -= commission;
+        
+        // Calculate PnL percentage (assuming $1,200 account for your strategy)
+        const accountSize = 1200;
+        const pnlPercent = (pnl / accountSize) * 100;
+        
+        // Update PnL fields
+        document.getElementById('trade-pnl').value = pnl.toFixed(2);
+        document.getElementById('trade-pnl-percent').value = pnlPercent.toFixed(2);
+        
+        // Update status based on PnL
+        document.getElementById('trade-status').value = pnl >= 0 ? 'Win' : 'Loss';
+    }
+
+    function setupDarkModeToggle() {
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const icon = darkModeToggle.querySelector('i');
+        
+        darkModeToggle.addEventListener('click', function() {
+            document.body.classList.toggle('dark-mode');
+            
+            if (document.body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+            
+            // Save preference to localStorage
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        });
+        
+        // Check for saved dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+        }
+    }
+
+    // UPDATED: Show trade preview function - Removed title and preview text
+    function showTradePreview(trade) {
+        // Remove any existing preview
+        const existingPreview = document.querySelector('.trade-preview');
+        if (existingPreview) {
+            existingPreview.remove();
+        }
+        
+        // Create preview element
+        const preview = document.createElement('div');
+        preview.className = 'trade-preview';
+        
+        // Format the PnL with proper sign
+        const pnlFormatted = trade.pnl >= 0 ? `+$${Math.abs(trade.pnl).toFixed(2)}` : `-$${Math.abs(trade.pnl).toFixed(2)}`;
+        
+        // Create preview content without title and preview text
+        preview.innerHTML = `
+            <div class="trade-preview-content">
+                <div class="trade-preview-item">
+                    <div class="trade-preview-label">Symbol</div>
+                    <div class="trade-preview-value">${trade.symbolSize.split(' - ')[0]}</div>
+                </div>
+                <div class="trade-preview-item">
+                    <div class="trade-preview-label">Direction</div>
+                    <div class="trade-preview-value">${trade.direction}</div>
+                </div>
+                <div class="trade-preview-item">
+                    <div class="trade-preview-label">Contracts</div>
+                    <div class="trade-preview-value">${trade.contracts}</div>
+                </div>
+                <div class="trade-preview-item">
+                    <div class="trade-preview-label">Status</div>
+                    <div class="trade-preview-value">${trade.status}</div>
+                </div>
+            </div>
+            <div class="trade-preview-pnl ${trade.pnl >= 0 ? 'positive' : 'negative'}">${pnlFormatted}</div>
+            <div class="trade-preview-success">Trade successfully saved!</div>
+        `;
+        
+        // Add to the body
+        document.body.appendChild(preview);
+        
+        // Remove preview after animation completes
+        setTimeout(() => {
+            if (preview.parentNode) {
+                preview.parentNode.removeChild(preview);
+            }
+        }, 3000);
+    }
+
+    function logTrade() {
+        // Get trade data from form
+        const assetClass = document.getElementById('asset-class-select').value;
+        const symbolSize = document.getElementById('symbol-size-select').value;
+        const openDate = document.getElementById('trade-open-date').value;
+        const exitDate = document.getElementById('trade-exit-date').value;
+        const entry = parseFloat(document.getElementById('trade-entry').value);
+        const exit = parseFloat(document.getElementById('trade-exit').value);
+        const direction = document.getElementById('trade-direction').value;
+        const strategy = document.getElementById('trade-strategy').value;
+        const timeFrame = document.getElementById('time-frame').value;
+        const stopLoss = parseFloat(document.getElementById('trade-stop-loss').value);
+        const status = document.getElementById('trade-status').value;
+        const rr = document.getElementById('trade-rr').value;
+        const contracts = parseInt(document.getElementById('trade-contracts').value);
+        const commission = parseFloat(document.getElementById('trade-commission').value);
+        const pnl = parseFloat(document.getElementById('trade-pnl').value);
+        const pnlPercent = parseFloat(document.getElementById('trade-pnl-percent').value);
+        const notes = document.getElementById('trade-notes').value;
+        const tradeErrors = document.getElementById('trade-errors').value;
+        
+        // Create trade object
+        const trade = {
+            id: Date.now(),
+            assetClass,
+            symbolSize,
+            openDate,
+            exitDate,
+            entry,
+            exit,
+            direction,
+            strategy,
+            timeFrame,
+            stopLoss,
+            status,
+            rr,
+            contracts,
+            commission,
+            pnl,
+            pnlPercent,
+            notes,
+            tradeErrors,
+            timestamp: new Date().toISOString()
+        };
+        
+        // Show trade preview
+        showTradePreview(trade);
+        
+        // Save to localStorage
+        let trades = JSON.parse(localStorage.getItem('futuresTrades')) || [];
+        trades.push(trade);
+        localStorage.setItem('futuresTrades', JSON.stringify(trades));
+        
+        // Refresh trade list and calendar
+        loadTradeHistory();
+        
+        // Clear form notes
+        document.getElementById('trade-notes').value = '';
+        document.getElementById('trade-errors').value = '';
+        updateNotesCounter();
+    }
+
+    function loadTradeHistory() {
+        const tradeList = document.getElementById('trade-history-list');
+        const noTradesMessage = document.getElementById('no-trades-message');
+        
+        // Get trades from localStorage
+        const trades = JSON.parse(localStorage.getItem('futuresTrades')) || [];
+        
+        // Clear existing list
+        tradeList.innerHTML = '';
+        
+        if (trades.length === 0) {
+            noTradesMessage.style.display = 'block';
+            return;
+        }
+        
+        noTradesMessage.style.display = 'none';
+        
+        // Add trades to list (most recent first)
+        trades.reverse().forEach((trade, index) => {
+            const listItem = document.createElement('li');
+            listItem.className = 'trade-item';
+            
+            const tradeType = document.createElement('div');
+            tradeType.className = `trade-type ${trade.status === 'Win' ? 'Win' : 'Loss'}`;
+            tradeType.textContent = trade.status === 'Win' ? 'W' : 'L';
+            
+            const tradeDetails = document.createElement('div');
+            tradeDetails.className = 'trade-details';
+            
+            const tradeAmount = document.createElement('div');
+            tradeAmount.className = 'trade-amount';
+            tradeAmount.textContent = `$${Math.abs(trade.pnl).toFixed(2)} ${trade.pnl >= 0 ? 'Profit' : 'Loss'}`;
+            tradeAmount.classList.add(trade.pnl >= 0 ? 'positive' : 'negative');
+            
+            const tradeInfo = document.createElement('div');
+            tradeInfo.className = 'trade-info';
+            
+            // Add trade error to display if present
+            let errorText = '';
+            if (trade.tradeErrors && trade.tradeErrors !== 'No Errors') {
+                errorText = ` • ${trade.tradeErrors}`;
+            }
+            
+            tradeInfo.textContent = `${trade.symbolSize} ${trade.direction} • ${trade.timeFrame} • ${trade.strategy}${errorText} • ${trade.openDate}`;
+            
+            tradeDetails.appendChild(tradeAmount);
+            tradeDetails.appendChild(tradeInfo);
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'action-btn delete';
+            deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+            deleteBtn.addEventListener('click', function() {
+                deleteTrade(trades.length - 1 - index); // Reverse index since we reversed the array
+            });
+            
+            listItem.appendChild(tradeType);
+            listItem.appendChild(tradeDetails);
+            listItem.appendChild(deleteBtn);
+            
+            tradeList.appendChild(listItem);
+        });
+    }
+
+    function deleteTrade(index) {
+        // Get trades from localStorage
+        let trades = JSON.parse(localStorage.getItem('futuresTrades')) || [];
+        
+        // Remove trade at index
+        trades.splice(index, 1);
+        
+        // Save updated trades
+        localStorage.setItem('futuresTrades', JSON.stringify(trades));
+        
+        // Update display
+        loadTradeHistory();
+    }
+
+    function showDeleteConfirmation(id) {
+        // Remove any existing confirmation dialog
+        const existingDialog = document.querySelector('.confirmation-dialog');
+        if (existingDialog) {
+            existingDialog.remove();
+        }
+        
+        // Create confirmation dialog
+        const dialog = document.createElement('div');
+        dialog.className = 'confirmation-dialog';
+        dialog.innerHTML = `
+            <div class="confirmation-title">Confirm Deletion</div>
+            <div class="confirmation-message">Are you sure you want to delete this trade? This action cannot be undone.</div>
+            <div class="confirmation-buttons">
+                <button class="confirmation-button cancel-delete">Cancel</button>
+                <button class="confirmation-button confirm-delete">Delete</button>
+            </div>
+        `;
+        
+        // Add event listeners
+        dialog.querySelector('.cancel-delete').addEventListener('click', function() {
+            dialog.remove();
+        });
+        
+        dialog.querySelector('.confirm-delete').addEventListener('click', function() {
+            deleteTradeById(id);
+            dialog.remove();
+        });
+        
+        // Add to the body
+        document.body.appendChild(dialog);
+        
+        // Close dialog when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target === dialog) {
+                dialog.remove();
+            }
+        });
+    }
+    
+    function deleteTradeById(id) {
+        // Get trades from localStorage
+        let trades = JSON.parse(localStorage.getItem('futuresTrades')) || [];
+        
+        // Find index of trade with given id
+        const index = trades.findIndex(trade => trade.id === id);
+        
+        if (index !== -1) {
+            // Remove trade at index
+            trades.splice(index, 1);
+            
+            // Save updated trades
+            localStorage.setItem('futuresTrades', JSON.stringify(trades));
+            
+            // Update display
+            loadTradeHistory();
+        }
+    }
+
+    // PDF Generation Functions
+    function previewPDF() {
+        // Use browser's print functionality for preview
+        window.print();
+    }
+
+    function downloadPDF() {
+        // Create a new jsPDF instance
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        // Get trades from localStorage
+        const trades = JSON.parse(localStorage.getItem('futuresTrades')) || [];
+        
+        // Add title
+        doc.setFontSize(20);
+        doc.text('Trading Journal Report', 20, 20);
+        
+        // Add date
+        doc.setFontSize(12);
+        doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 20, 30);
+        
+        // Calculate performance metrics
+        const totalTrades = trades.length;
+        const winningTrades = trades.filter(trade => trade.status === 'Win').length;
+        const losingTrades = trades.filter(trade => trade.status === 'Loss').length;
+        const winRate = totalTrades > 0 ? (winningTrades / totalTrades) * 100 : 0;
+        const totalPnl = trades.reduce((sum, trade) => sum + trade.pnl, 0);
+        
+        // Add performance summary
+        doc.setFontSize(16);
+        doc.text('Performance Summary', 20, 50);
+        
+        doc.setFontSize(12);
+        doc.text(`Total Trades: ${totalTrades}`, 20, 65);
+        doc.text(`Winning Trades: ${winningTrades}`, 20, 75);
+        doc.text(`Losing Trades: ${losingTrades}`, 20, 85);
+        doc.text(`Win Rate: ${winRate.toFixed(1)}%`, 20, 95);
+        doc.text(`Total P&L: $${totalPnl.toFixed(2)}`, 20, 105);
+        
+        // Add trade details table
+        if (trades.length > 0) {
+            doc.setFontSize(16);
+            doc.text('Trade Details', 20, 125);
+            
+            // Table headers
+            doc.setFontSize(10);
+            doc.text('Symbol', 20, 140);
+            doc.text('Date', 50, 140);
+            doc.text('Direction', 80, 140);
+            doc.text('Strategy', 110, 140);
+            doc.text('P&L', 150, 140);
+            
+            // Table rows
+            let yPos = 150;
+            trades.forEach((trade, index) => {
+                if (yPos > 270) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+                
+                doc.text(trade.symbolSize, 20, yPos);
+                doc.text(trade.openDate, 50, yPos);
+                doc.text(trade.direction, 80, yPos);
+                doc.text(trade.strategy, 110, yPos);
+                doc.text(`$${trade.pnl.toFixed(2)}`, 150, yPos);
+                
+                yPos += 10;
+            });
+        }
+        
+        // Save the PDF
+        doc.save('trading-journal-report.pdf');
+    }
+
+    // Load sample data for current month
+    function loadSampleData() {
+        // Check if we already have data
+        if (localStorage.getItem('futuresTrades')) return;
+        
+        const today = new Date(2025, 10, 20); // November 20, 2025
+        const currentYear = today.getFullYear();
+        const currentMonth = today.getMonth();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        
+        const sampleTrades = [];
+        
+        // Create sample data for a few random days in the current month
+        const sampleDays = [1, 3, 5, 8, 10, 15, 18, 20, 22, 25]; // Some random days including Nov 20
+        
+        sampleDays.forEach(day => {
+            if (day <= daysInMonth) {
+                // Create 1-3 sample trades for each sample day
+                const numTrades = Math.floor(Math.random() * 3) + 1;
+                let dayPnL = 0;
+                
+                for (let i = 0; i < numTrades; i++) {
+                    // Random PnL between -200 and 300
+                    const pnl = (Math.random() * 500) - 200;
+                    dayPnL += pnl;
+                    
+                    const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    
+                    sampleTrades.push({
+                        id: Date.now() + i + day * 1000,
+                        assetClass: 'Equity Index Futures',
+                        symbolSize: 'ESH4 - E-mini S&P 50C',
+                        openDate: dateStr,
+                        exitDate: dateStr,
+                        entry: 19000,
+                        exit: 19000 + (pnl / 20),
+                        direction: pnl >= 0 ? 'Long/Buy' : 'Short/Sell',
+                        strategy: 'Up Trend/L.B',
+                        timeFrame: '1 Hr',
+                        stopLoss: 18975,
+                        status: pnl >= 0 ? 'Win' : 'Loss',
+                        rr: '1:3',
+                        contracts: 1,
+                        commission: 2.50,
+                        pnl: pnl,
+                        pnlPercent: (pnl / 1200) * 100,
+                        notes: 'Sample trade data',
+                        tradeErrors: pnl < 0 ? 'Being Greedy' : 'No Errors',
+                        timestamp: new Date(dateStr).toISOString()
+                    });
+                }
+            }
+        });
+        
+        localStorage.setItem('futuresTrades', JSON.stringify(sampleTrades));
+        loadTradeHistory();
+    }
+</script>
+</body>
+</html>
